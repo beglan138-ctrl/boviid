@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+:root { --brand: #1f6f4a; --bg: #f6f7f5; }
+body { background: var(--bg); color: #1b1f1d; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.card { @apply bg-white rounded-xl border border-black/5 shadow-sm p-4; }
+.btn { @apply inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium bg-[var(--brand)] text-white hover:opacity-90 disabled:opacity-50; }
+.btn-ghost { @apply inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium border border-black/10 bg-white hover:bg-black/5; }
+.input { @apply w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-sm outline-none focus:border-[var(--brand)]; }
+.badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium; }
+.tbl { @apply w-full text-sm; }
+.tbl th { @apply text-left font-medium text-black/50 py-2 px-2 border-b border-black/10; }
+.tbl td { @apply py-2 px-2 border-b border-black/5; }
+@media print { .no-print { display: none !important; } body { background: white; } }

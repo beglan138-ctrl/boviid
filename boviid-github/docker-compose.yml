@@ -1,0 +1,31 @@
+# Пилот на ферме: один сервер (или мини-ПК в офисе), всё поднимается одной командой.
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: bovi
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bovi}
+      POSTGRES_DB: boviid
+    volumes: [pgdata:/var/lib/postgresql/data]
+  app:
+    build: .
+    restart: always
+    depends_on: [db]
+    environment:
+      DATABASE_URL: postgres://bovi:${DB_PASSWORD:-bovi}@db:5432/boviid
+      AUTH_SECRET: ${AUTH_SECRET:?задайте AUTH_SECRET в .env}
+      DEMO_MODE: ${DEMO_MODE:-0}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports: ["3000:3000"]
+  backup:
+    image: postgres:16
+    restart: always
+    depends_on: [db]
+    environment: { PGPASSWORD: "${DB_PASSWORD:-bovi}" }
+    volumes: [./backups:/backups]
+    # ежедневная резервная копия базы, хранятся последние 30
+    entrypoint: ["sh", "-c", "while true; do pg_dump -h db -U bovi boviid | gzip > /backups/boviid-$$(date +%F).sql.gz; ls -1t /backups/*.gz | tail -n +31 | xargs -r rm; sleep 86400; done"]
+volumes: { pgdata: {} }
